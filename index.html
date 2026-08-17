@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Directory Hub</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Default Dark Mode */
+    :root[data-theme="dark"] {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --accent: #ec4899;
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.15);
+      --modal-bg: #1e1b4b;
+      --input-bg: rgba(255, 255, 255, 0.06);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --select-opt-bg: #1e1b4b;
+      --shadow-color: rgba(0, 0, 0, 0.35);
+      --badge-bg: rgba(255, 255, 255, 0.1);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --star-active: #fbbf24;
+      --star-inactive: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Midnight / OLED Black Mode */
+    :root[data-theme="midnight"] {
+      --primary: #818cf8;
+      --primary-dark: #6366f1;
+      --accent: #f43f5e;
+      --bg-gradient: linear-gradient(135deg, #000000 0%, #09090b 50%, #030712 100%);
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --modal-bg: #09090b;
+      --input-bg: rgba(255, 255, 255, 0.05);
+      --text-main: #ffffff;
+      --text-muted: #71717a;
+      --select-opt-bg: #09090b;
+      --shadow-color: rgba(0, 0, 0, 0.8);
+      --badge-bg: rgba(255, 255, 255, 0.08);
+      --danger: #f87171;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --star-active: #facc15;
+      --star-inactive: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Light Mode */
+    :root[data-theme="light"] {
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --accent: #db2777;
+      --bg-gradient: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 50%, #fae8ff 100%);
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --card-border: rgba(99, 102, 241, 0.2);
+      --modal-bg: #ffffff;
+      --input-bg: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --select-opt-bg: #ffffff;
+      --shadow-color: rgba(99, 102, 241, 0.12);
+      --badge-bg: rgba(99, 102, 241, 0.1);
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --star-active: #f59e0b;
+      --star-inactive: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.2s ease;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      color: var(--text-main);
+      padding: 2rem 1rem;
+      background-attachment: fixed;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      gap: 1rem;
+      background: var(--card-bg);
+      padding: 1.5rem 2rem;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 8px 30px var(--shadow-color);
+    }
+
+    .header-title h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(to right, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-title p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Theme Switcher Button */
+    .theme-toggle-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: transform 0.2s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      transform: scale(1.08);
+      border-color: var(--primary);
+    }
+
+    .counter-badge {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid var(--primary);
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .admin-status-badge {
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .admin-status-badge.logged-in {
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid var(--success);
+      color: var(--success);
+    }
+
+    .admin-status-badge.guest {
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      flex: 1;
+      max-width: 650px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 2.75rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+
+    select.filter-select {
+      padding: 0.75rem 1.25rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      color: var(--text-main);
+      outline: none;
+      cursor: pointer;
+    }
+
+    select.filter-select option {
+      background: var(--select-opt-bg);
+      color: var(--text-main);
+    }
+
+    .action-buttons-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.75rem 1.25rem;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.95;
+      transform: translateY(-2px);
+    }
+
+    .btn-export {
+      display: none;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid var(--success);
+      color: var(--success);
+    }
+
+    body.is-admin .btn-export {
+      display: inline-flex;
+    }
+
+    .btn-export:hover {
+      background: var(--success);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .btn-admin {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+    }
+
+    .btn-admin:hover {
+      border-color: var(--primary);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Grid & Cards */
+    .students-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px var(--shadow-color);
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary);
+      box-shadow: 0 10px 25px var(--shadow-color);
+    }
+
+    .card-actions {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      display: none;
+      gap: 0.5rem;
+    }
+
+    body.is-admin .card-actions {
+      display: flex;
+    }
+
+    .action-icon {
+      background: var(--badge-bg);
+      border: 1px solid var(--card-border);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .action-icon:hover {
+      color: var(--text-main);
+      border-color: var(--primary);
+    }
+
+    .action-icon.delete:hover {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .avatar-wrapper {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      margin-bottom: 1rem;
+      border: 3px solid var(--accent);
+      padding: 3px;
+      background: var(--badge-bg);
+    }
+
+    .avatar-wrapper img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .student-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      text-align: center;
+    }
+
+    .badge-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      background: var(--badge-bg);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .contact-list {
+      width: 100%;
+      margin: 1rem 0;
+      border-top: 1px solid var(--card-border);
+      padding-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .contact-item i {
+      width: 16px;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    .contact-item:hover {
+      color: var(--primary);
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+
+    .modal {
+      background: var(--modal-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem;
+      position: relative;
+      box-shadow: 0 10px 40px var(--shadow-color);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: var(--primary);
+    }
+
+    .image-preview {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-top: 0.5rem;
+      display: none;
+      border: 2px solid var(--accent);
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 2rem;
+    }
+
+    .page-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .page-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--text-muted);
+    }
+
+    /* ===================================================
+       FEEDBACK & SUGGESTIONS SECTION (BOTTOM OF PAGE)
+    =================================================== */
+    .feedback-section {
+      margin-top: 5rem;
+      padding: 2.5rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px var(--shadow-color);
+    }
+
+    .feedback-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .feedback-header h2 {
+      font-size: 1.6rem;
+      background: linear-gradient(to right, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    .feedback-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .feedback-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .feedback-layout {
+        grid-template-columns: 1fr;
+      }
+      .feedback-section {
+        padding: 1.5rem;
+      }
+    }
+
+    .feedback-form-container {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 1.75rem;
+      border-radius: 16px;
+    }
+
+    .star-rating-box {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .star-rating-box span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-right: 0.5rem;
+    }
+
+    .star-rating-box i {
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--star-inactive);
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+
+    .star-rating-box i:hover {
+      transform: scale(1.15);
+    }
+
+    .star-rating-box i.selected {
+      color: var(--star-active);
+    }
+
+    /* Feedback Wall / Cards */
+    .feedback-list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    .feedback-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+
+    .feedback-item:hover {
+      border-color: var(--primary);
+    }
+
+    .feedback-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .feedback-user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .feedback-user-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .feedback-category-tag {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      background: var(--badge-bg);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .feedback-stars {
+      color: var(--star-active);
+      font-size: 0.85rem;
+    }
+
+    .feedback-body {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      line-height: 1.4;
+      margin-bottom: 0.5rem;
+      word-break: break-word;
+    }
+
+    .feedback-time {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .feedback-delete-btn {
+      display: none;
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    body.is-admin .feedback-delete-btn {
+      display: flex;
+    }
+
+    .feedback-delete-btn:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="header-title">
+        <h1>Student Directory Hub</h1>
+        <p>Register your details or explore student profiles</p>
+      </div>
+      <div class="header-actions">
+        <!-- Theme Toggle Button -->
+        <button class="theme-toggle-btn" id="themeToggleBtn" title="Cycle Themes (Dark / Midnight / Light)">
+          <i class="fa-solid fa-moon" id="themeIcon"></i>
+        </button>
+
+        <span class="admin-status-badge guest" id="adminStatusIndicator">
+          <i class="fa-solid fa-user"></i> Student View
+        </span>
+        <div class="counter-badge" id="studentCounter">0 / 1000 Students</div>
+        <button class="btn btn-admin" id="adminToggleBtn">
+          <i class="fa-solid fa-lock"></i> Admin Login
+        </button>
+      </div>
+    </header>
+
+    <section class="controls-bar">
+      <div class="search-filter-group">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchInput" placeholder="Search by name, roll no, or email...">
+        </div>
+        <select id="sectionFilter" class="filter-select">
+          <option value="ALL">All Sections</option>
+        </select>
+      </div>
+      
+      <div class="action-buttons-group">
+        <button class="btn btn-export" id="exportBtn" title="Export all students to CSV / Excel (Admin Only)">
+          <i class="fa-solid fa-file-excel"></i> Export CSV / Excel
+        </button>
+        <button class="btn btn-primary" id="openAddModalBtn">
+          <i class="fa-solid fa-id-card"></i> Register as Student
+        </button>
+      </div>
+    </section>
+
+    <main class="students-grid" id="studentsContainer"></main>
+    <div class="pagination" id="paginationControls"></div>
+
+    <!-- ===================================================
+         FEEDBACK SECTION (BOTTOM)
+    =================================================== -->
+    <section class="feedback-section" id="feedbackSection">
+      <div class="feedback-header">
+        <h2>Student Feedback & Suggestions</h2>
+        <p>Help us make the student directory better. Share your experience or ideas!</p>
+      </div>
+
+      <div class="feedback-layout">
+        <!-- Feedback Form -->
+        <div class="feedback-form-container">
+          <form id="feedbackForm">
+            <div class="form-group">
+              <label for="fbName">Your Name / Roll No</label>
+              <input type="text" id="fbName" required placeholder="e.g. John Doe (CS101)">
+            </div>
+
+            <div class="form-group">
+              <label for="fbCategory">Category</label>
+              <select id="fbCategory">
+                <option value="General Experience">🌟 General Experience</option>
+                <option value="Feature Request">💡 Feature Request</option>
+                <option value="Directory Correction">📝 Directory Correction</option>
+                <option value="Bug Report">🐞 Bug Report</option>
+              </select>
+            </div>
+
+            <div class="star-rating-box">
+              <span>Rating:</span>
+              <div id="starContainer">
+                <i class="fa-solid fa-star selected" data-value="1"></i>
+                <i class="fa-solid fa-star selected" data-value="2"></i>
+                <i class="fa-solid fa-star selected" data-value="3"></i>
+                <i class="fa-solid fa-star selected" data-value="4"></i>
+                <i class="fa-solid fa-star selected" data-value="5"></i>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="fbMessage">Your Feedback</label>
+              <textarea id="fbMessage" rows="3" required placeholder="Tell us what you liked or how we can improve..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+              <i class="fa-solid fa-paper-plane"></i> Submit Feedback
+            </button>
+          </form>
+        </div>
+
+        <!-- Feedback Display Feed -->
+        <div>
+          <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-main);">
+            <i class="fa-solid fa-comments"></i> Recent Student Reviews (<span id="feedbackCounter">0</span>)
+          </h3>
+          <div class="feedback-list-container" id="feedbackList"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Student Registration / Edit Modal -->
+  <div class="modal-overlay" id="studentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle" style="font-size: 1.3rem;">Register Student Profile</h2>
+        <button class="modal-close" id="closeModalBtn">&times;</button>
+      </div>
+      <form id="studentForm">
+        <input type="hidden" id="studentId">
+        
+        <div class="form-group">
+          <label for="name">Full Name *</label>
+          <input type="text" id="name" required placeholder="e.g., Jane Doe">
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+          <div class="form-group" style="flex: 1;">
+            <label for="rollNumber">Roll Number *</label>
+            <input type="text" id="rollNumber" required placeholder="e.g., 21CS101">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label for="section">Section *</label>
+            <input type="text" id="section" required placeholder="e.g., A">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="photoUpload">Profile Photo (Upload from device or use URL)</label>
+          <input type="file" id="photoUpload" accept="image/*" style="margin-bottom: 0.5rem;">
+          <input type="url" id="photoUrl" placeholder="Or paste direct image URL...">
+          <img id="previewImg" class="image-preview" alt="Preview">
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" placeholder="e.g., +1 234 567 8900">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="e.g., student@university.edu">
+        </div>
+
+        <div class="form-group">
+          <label for="instagram">Instagram Handle</label>
+          <input type="text" id="instagram" placeholder="e.g., username (without @)">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem;">
+          Save & Submit Details
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div class="modal-overlay" id="adminAuthModal">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2 style="font-size: 1.25rem;"><i class="fa-solid fa-shield-halved"></i> Admin Verification</h2>
+        <button class="modal-close" id="closeAdminAuthBtn">&times;</button>
+      </div>
+      <form id="adminAuthForm">
+        <div class="form-group">
+          <label for="adminPinInput">Enter Admin PIN</label>
+          <input type="password" id="adminPinInput" required placeholder="Default PIN: 12345">
+        </div>
+        <p id="adminErrorMsg" style="color: var(--danger); font-size: 0.85rem; margin-bottom: 1rem; display: none;">
+          Incorrect PIN. Please try again.
+        </p>
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+          Unlock Admin Access
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const MAX_STUDENTS = 1000;
+    const ITEMS_PER_PAGE = 8;
+    
+    // Theme Management (Dark -> Midnight -> Light)
+    const themes = ['dark', 'midnight', 'light'];
+    let currentTheme = localStorage.getItem('DIR_THEME') || 'dark';
+    
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('DIR_THEME', theme);
+      currentTheme = theme;
+      
+      if (theme === 'dark') {
+        themeIcon.className = 'fa-solid fa-moon';
+      } else if (theme === 'midnight') {
+        themeIcon.className = 'fa-solid fa-cloud-moon';
+      } else {
+        themeIcon.className = 'fa-solid fa-sun';
+      }
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      const nextIndex = (themes.indexOf(currentTheme) + 1) % themes.length;
+      applyTheme(themes[nextIndex]);
+    });
+
+    applyTheme(currentTheme);
+
+    // Admin Security Configuration
+    let isAdmin = false;
+    let storedAdminPin = localStorage.getItem('DIR_ADMIN_PIN') || '879062';
+
+    let students = JSON.parse(localStorage.getItem('STUDENT_DIR_DATA')) || [];
+    let feedbacks = JSON.parse(localStorage.getItem('STUDENT_DIR_FEEDBACKS')) || [];
+    let currentPage = 1;
+    let base64ImageBuffer = "";
+
+    // DOM Elements
+    const studentsContainer = document.getElementById('studentsContainer');
+    const studentCounter = document.getElementById('studentCounter');
+    const adminStatusIndicator = document.getElementById('adminStatusIndicator');
+    const adminToggleBtn = document.getElementById('adminToggleBtn');
+    const adminAuthModal = document.getElementById('adminAuthModal');
+    const adminAuthForm = document.getElementById('adminAuthForm');
+    const adminPinInput = document.getElementById('adminPinInput');
+    const adminErrorMsg = document.getElementById('adminErrorMsg');
+    const closeAdminAuthBtn = document.getElementById('closeAdminAuthBtn');
+
+    const searchInput = document.getElementById('searchInput');
+    const sectionFilter = document.getElementById('sectionFilter');
+    const studentModal = document.getElementById('studentModal');
+    const studentForm = document.getElementById('studentForm');
+    const openAddModalBtn = document.getElementById('openAddModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const photoUpload = document.getElementById('photoUpload');
+    const photoUrl = document.getElementById('photoUrl');
+    const previewImg = document.getElementById('previewImg');
+    const paginationControls = document.getElementById('paginationControls');
+    const exportBtn = document.getElementById('exportBtn');
+
+    // Feedback DOM Elements
+    const feedbackForm = document.getElementById('feedbackForm');
+    const feedbackList = document.getElementById('feedbackList');
+    const feedbackCounter = document.getElementById('feedbackCounter');
+    const starContainer = document.getElementById('starContainer');
+    let selectedRating = 5;
+
+    // Seed Data
+    if (students.length === 0) {
+      students = [
+        {
+      
+        },
+        {
+   
+        }
+      ];
+      saveStudents();
+    }
+
+    if (feedbacks.length === 0) {
+      feedbacks = [
+        {
+        
+        },
+        {
+        
+        }
+      ];
+      saveFeedbacks();
+    }
+
+    function saveStudents() {
+      localStorage.setItem('STUDENT_DIR_DATA', JSON.stringify(students));
+      updateSectionFilterOptions();
+      render();
+    }
+
+    function saveFeedbacks() {
+      localStorage.setItem('STUDENT_DIR_FEEDBACKS', JSON.stringify(feedbacks));
+      renderFeedbacks();
+    }
+
+    // Admin Mode Handlers
+    function setAdminState(active) {
+      isAdmin = active;
+      if (isAdmin) {
+        document.body.classList.add('is-admin');
+        adminStatusIndicator.className = 'admin-status-badge logged-in';
+        adminStatusIndicator.innerHTML = '<i class="fa-solid fa-lock-open"></i> Admin Mode';
+        adminToggleBtn.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> Lock Directory';
+        adminToggleBtn.classList.add('btn-danger');
+      } else {
+        document.body.classList.remove('is-admin');
+        adminStatusIndicator.className = 'admin-status-badge guest';
+        adminStatusIndicator.innerHTML = '<i class="fa-solid fa-user"></i> Student View';
+        adminToggleBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Admin Login';
+        adminToggleBtn.classList.remove('btn-danger');
+      }
+      render();
+      renderFeedbacks();
+    }
+
+    adminToggleBtn.addEventListener('click', () => {
+      if (isAdmin) {
+        setAdminState(false);
+      } else {
+        adminPinInput.value = '';
+        adminErrorMsg.style.display = 'none';
+        adminAuthModal.style.display = 'flex';
+        adminPinInput.focus();
+      }
+    });
+
+    closeAdminAuthBtn.addEventListener('click', () => adminAuthModal.style.display = 'none');
+
+    adminAuthForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (adminPinInput.value === storedAdminPin) {
+        adminAuthModal.style.display = 'none';
+        setAdminState(true);
+      } else {
+        adminErrorMsg.style.display = 'block';
+      }
+    });
+
+    // CSV / Excel Export Function
+    exportBtn.addEventListener('click', () => {
+      if (!isAdmin) {
+        alert('Permission denied. Only administrators can export student data.');
+        return;
+      }
+
+      if (students.length === 0) {
+        alert('No student records available to export.');
+        return;
+      }
+
+      const headers = ['Roll Number', 'Full Name', 'Section', 'Phone', 'Email', 'Instagram Handle'];
+      
+      const escapeCsvField = (field) => {
+        if (field === null || field === undefined) return '""';
+        const str = String(field).replace(/"/g, '""');
+        return `"${str}"`;
+      };
+
+      const csvRows = [];
+      csvRows.push(headers.map(escapeCsvField).join(','));
+
+      students.forEach(s => {
+        const row = [
+          s.rollNumber || '',
+          s.name || '',
+          s.section || '',
+          s.phone || '',
+          s.email || '',
+          s.instagram ? `@${s.instagram}` : ''
+        ];
+        csvRows.push(row.map(escapeCsvField).join(','));
+      });
+
+      const csvString = '\uFEFF' + csvRows.join('\r\n');
+      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      
+      const downloadLink = document.createElement('a');
+      const date = new Date().toISOString().split('T')[0];
+      downloadLink.href = url;
+      downloadLink.download = `students_directory_${date}.csv`;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+      URL.revokeObjectURL(url);
+    });
+
+    // Handle Local Image Upload
+    photoUpload.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          base64ImageBuffer = evt.target.result;
+          previewImg.src = base64ImageBuffer;
+          previewImg.style.display = 'block';
+          photoUrl.value = '';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    photoUrl.addEventListener('input', function() {
+      if (this.value) {
+        base64ImageBuffer = "";
+        previewImg.src = this.value;
+        previewImg.style.display = 'block';
+      } else {
+        previewImg.style.display = 'none';
+      }
+    });
+
+    // Section Dropdown
+    function updateSectionFilterOptions() {
+      const sections = [...new Set(students.map(s => s.section.toUpperCase()))].sort();
+      const currentSelection = sectionFilter.value;
+      sectionFilter.innerHTML = '<option value="ALL">All Sections</option>';
+      sections.forEach(sec => {
+        const opt = document.createElement('option');
+        opt.value = sec;
+        opt.textContent = `Section ${sec}`;
+        sectionFilter.appendChild(opt);
+      });
+      sectionFilter.value = currentSelection;
+    }
+
+    // Modal Controls
+    function openModal(editId = null) {
+      studentForm.reset();
+      base64ImageBuffer = "";
+      previewImg.style.display = 'none';
+      
+      if (editId) {
+        if (!isAdmin) {
+          alert('Only administrators can edit existing student records.');
+          return;
+        }
+        const student = students.find(s => s.id === editId);
+        if (student) {
+          document.getElementById('studentId').value = student.id;
+          document.getElementById('name').value = student.name;
+          document.getElementById('rollNumber').value = student.rollNumber;
+          document.getElementById('section').value = student.section;
+          document.getElementById('phone').value = student.phone || '';
+          document.getElementById('email').value = student.email || '';
+          document.getElementById('instagram').value = student.instagram || '';
+          if (student.photo) {
+            previewImg.src = student.photo;
+            previewImg.style.display = 'block';
+            if (student.photo.startsWith('data:')) {
+              base64ImageBuffer = student.photo;
+            } else {
+              photoUrl.value = student.photo;
+            }
+          }
+          document.getElementById('modalTitle').innerText = 'Edit Student Details';
+        }
+      } else {
+        if (students.length >= MAX_STUDENTS) {
+          alert('Maximum capacity of 1,000 students reached.');
+          return;
+        }
+        document.getElementById('studentId').value = '';
+        document.getElementById('modalTitle').innerText = 'Register Student Details';
+      }
+      studentModal.style.display = 'flex';
+    }
+
+    function closeModal() {
+      studentModal.style.display = 'none';
+    }
+
+    openAddModalBtn.addEventListener('click', () => openModal());
+    closeModalBtn.addEventListener('click', closeModal);
+    window.addEventListener('click', (e) => {
+      if (e.target === studentModal) closeModal();
+      if (e.target === adminAuthModal) adminAuthModal.style.display = 'none';
+    });
+
+    // Form Submit (Create / Edit)
+    studentForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('studentId').value;
+      const photo = base64ImageBuffer || photoUrl.value.trim() || `https://ui-avatars.com/api/?name=${encodeURIComponent(document.getElementById('name').value)}&background=random`;
+
+      const studentData = {
+        id: id || Date.now().toString(),
+        name: document.getElementById('name').value.trim(),
+        rollNumber: document.getElementById('rollNumber').value.trim(),
+        section: document.getElementById('section').value.trim().toUpperCase(),
+        photo: photo,
+        phone: document.getElementById('phone').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        instagram: document.getElementById('instagram').value.trim().replace(/^@/, '')
+      };
+
+      if (id) {
+        if (!isAdmin) {
+          alert('Unauthorized action.');
+          return;
+        }
+        const index = students.findIndex(s => s.id === id);
+        students[index] = studentData;
+      } else {
+        students.unshift(studentData);
+      }
+
+      saveStudents();
+      closeModal();
+    });
+
+    // Delete Student
+    window.deleteStudent = function(id) {
+      if (!isAdmin) {
+        alert('Permission denied. Only administrator can delete student records.');
+        return;
+      }
+
+      if (confirm('Are you sure you want to permanently delete this student record?')) {
+        students = students.filter(s => s.id !== id);
+        saveStudents();
+      }
+    };
+
+    window.editStudent = function(id) {
+      openModal(id);
+    };
+
+    // Render Student Directory
+    function render() {
+      studentCounter.innerText = `${students.length} / ${MAX_STUDENTS} Students`;
+
+      const searchTerm = searchInput.value.toLowerCase();
+      const selectedSection = sectionFilter.value;
+
+      const filtered = students.filter(student => {
+        const matchesSearch = 
+          student.name.toLowerCase().includes(searchTerm) ||
+          student.rollNumber.toLowerCase().includes(searchTerm) ||
+          (student.email && student.email.toLowerCase().includes(searchTerm));
+        
+        const matchesSection = selectedSection === 'ALL' || student.section === selectedSection;
+        return matchesSearch && matchesSection;
+      });
+
+      const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE) || 1;
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+      const paginatedItems = filtered.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+      if (paginatedItems.length === 0) {
+        studentsContainer.innerHTML = `
+          <div class="empty-state">
+            <i class="fa-solid fa-users-slash" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+            <p>No student profiles found.</p>
+          </div>`;
+      } else {
+        studentsContainer.innerHTML = paginatedItems.map(student => `
+          <div class="card">
+            ${isAdmin ? `
+            <div class="card-actions">
+              <button class="action-icon" title="Edit Profile" onclick="editStudent('${student.id}')">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button class="action-icon delete" title="Delete Profile" onclick="deleteStudent('${student.id}')">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>` : ''}
+            
+            <div class="avatar-wrapper">
+              <img src="${student.photo}" alt="${student.name}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(student.name)}'">
+            </div>
+            
+            <div class="student-name">${student.name}</div>
+            
+            <div class="badge-group">
+              <span class="badge">Roll: ${student.rollNumber}</span>
+              <span class="badge">Sec: ${student.section}</span>
+            </div>
+
+            <div class="contact-list">
+              ${student.phone ? `<a href="tel:${student.phone}" class="contact-item"><i class="fa-solid fa-phone"></i> ${student.phone}</a>` : ''}
+              ${student.email ? `<a href="mailto:${student.email}" class="contact-item"><i class="fa-solid fa-envelope"></i> ${student.email}</a>` : ''}
+              ${student.instagram ? `<a href="https://instagram.com/${student.instagram}" target="_blank" class="contact-item"><i class="fa-brands fa-instagram"></i> @${student.instagram}</a>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+      if (totalPages <= 1) {
+        paginationControls.innerHTML = '';
+        return;
+      }
+
+      let html = `<button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">Prev</button>`;
+      
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+          html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+        } else if (i === currentPage - 2 || i === currentPage + 2) {
+          html += `<span style="padding: 0 4px;">...</span>`;
+        }
+      }
+
+      html += `<button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">Next</button>`;
+      paginationControls.innerHTML = html;
+    }
+
+    window.changePage = function(page) {
+      currentPage = page;
+      render();
+    };
+
+    searchInput.addEventListener('input', () => { currentPage = 1; render(); });
+    sectionFilter.addEventListener('change', () => { currentPage = 1; render(); });
+
+    // ===================================================
+    // FEEDBACK LOGIC
+    // ===================================================
+    // Interactive Star Rating
+    starContainer.addEventListener('click', (e) => {
+      if (e.target.tagName === 'I') {
+        selectedRating = parseInt(e.target.getAttribute('data-value'), 10);
+        const stars = starContainer.querySelectorAll('i');
+        stars.forEach((star, idx) => {
+          if (idx < selectedRating) {
+            star.classList.add('selected');
+          } else {
+            star.classList.remove('selected');
+          }
+        });
+      }
+    });
+
+    // Handle Feedback Submit
+    feedbackForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newFeedback = {
+        id: Date.now().toString(),
+        name: document.getElementById('fbName').value.trim(),
+        category: document.getElementById('fbCategory').value,
+        rating: selectedRating,
+        message: document.getElementById('fbMessage').value.trim(),
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      };
+
+      feedbacks.unshift(newFeedback);
+      saveFeedbacks();
+      feedbackForm.reset();
+
+      // Reset Stars to 5
+      selectedRating = 5;
+      starContainer.querySelectorAll('i').forEach(s => s.classList.add('selected'));
+      alert('Thank you! Your feedback has been posted.');
+    });
+
+    // Delete Feedback (Admin only)
+    window.deleteFeedback = function(id) {
+      if (!isAdmin) {
+        alert('Only admin can remove feedback.');
+        return;
+      }
+      if (confirm('Delete this feedback review?')) {
+        feedbacks = feedbacks.filter(f => f.id !== id);
+        saveFeedbacks();
+      }
+    };
+
+    // Render Feedbacks
+    function renderFeedbacks() {
+      feedbackCounter.innerText = feedbacks.length;
+      if (feedbacks.length === 0) {
+        feedbackList.innerHTML = `
+          <div style="text-align: center; color: var(--text-muted); padding: 2rem 0;">
+            <p>No feedback posted yet. Be the first to share your thoughts!</p>
+          </div>`;
+        return;
+      }
+
+      feedbackList.innerHTML = feedbacks.map(fb => {
+        let starsHtml = '';
+        for (let i = 1; i <= 5; i++) {
+          starsHtml += i <= fb.rating 
+            ? '<i class="fa-solid fa-star"></i>' 
+            : '<i class="fa-regular fa-star" style="color: var(--text-muted)"></i>';
+        }
+
+        return `
+          <div class="feedback-item">
+            <button class="feedback-delete-btn" title="Delete Feedback" onclick="deleteFeedback('${fb.id}')">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+            <div class="feedback-item-top">
+              <div class="feedback-user-info">
+                <div class="feedback-user-name">${fb.name}</div>
+                <span class="feedback-category-tag">${fb.category}</span>
+              </div>
+              <div class="feedback-stars">${starsHtml}</div>
+            </div>
+            <div class="feedback-body">${fb.message}</div>
+            <div class="feedback-time"><i class="fa-regular fa-clock"></i> ${fb.date}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Initial Execution
+    updateSectionFilterOptions();
+    render();
+    renderFeedbacks();
+  </script>
+</body>
+</html>
